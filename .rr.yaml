@@ -1,0 +1,15 @@
+version: "3"
+
+server:
+  command: "php public/index.php"
+  relay: pipes
+
+http:
+  address: 0.0.0.0:8000
+  middleware:
+    - gzip
+  pool:
+    num_workers: 8
+    max_jobs: 1000
+    allocate_timeout: 60s
+    destroy_timeout: 60s
