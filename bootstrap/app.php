@@ -20,7 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->render(function (ValidationException $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Validation error',
+                'message' => 'Mohon periksa kembali isian Anda. Ada beberapa data yang belum sesuai.',
                 'errors' => $e->errors(),
             ], 422);
         });
@@ -31,10 +31,27 @@ return Application::configure(basePath: dirname(__DIR__))
             }
 
             $status = $e instanceof HttpExceptionInterface ? $e->getStatusCode() : 500;
+            
+            $message = 'Terjadi kendala pada sistem. Silakan coba beberapa saat lagi.';
+            
+            if ($status === 404) {
+                $message = 'Data yang Anda cari tidak ditemukan.';
+            } elseif ($status === 403) {
+                $message = 'Anda tidak memiliki hak akses untuk melakukan ini.';
+            } elseif ($status === 401) {
+                $message = 'Sesi Anda telah berakhir. Silakan masuk kembali.';
+            } elseif ($status === 429) {
+                $message = 'Anda terlalu sering melakukan permintaan. Silakan tunggu sebentar.';
+            } elseif ($status !== 500) {
+                // Untuk error HTTP lain yang mungkin memiliki pesan bawaan,
+                // kita bisa menampilkannya jika tidak teknis, atau tetap menggunakan pesan default.
+                // Dalam hal ini kita berikan fallback yang aman.
+                $message = 'Permintaan tidak dapat diproses saat ini.';
+            }
 
             return response()->json([
                 'success' => false,
-                'message' => $status === 500 ? 'Server error' : $e->getMessage(),
+                'message' => $message,
                 'errors' => (object) [],
             ], $status);
         });
